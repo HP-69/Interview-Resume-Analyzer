@@ -1,27 +1,10 @@
 const mongoose = require('mongoose');
 
 
-const technicalQuestionSchema = new mongoose.Schema({
+const questionSchema = new mongoose.Schema({
     question: {
         type: String,
-        required: [ true, "Technical question is required" ]
-    },
-    intention: {
-        type: String,
-        required: [ true, "Intention is required" ]
-    },
-    answer: {
-        type: String,
-        required: [ true, "Answer is required" ]
-    }
-}, {
-    _id: false
-})
-
-const behavioralQuestionSchema = new mongoose.Schema({
-    question: {
-        type: String,
-        required: [ true, "Technical question is required" ]
+        required: [ true, "Question is required" ]
     },
     intention: {
         type: String,
@@ -80,13 +63,14 @@ const interviewReportSchema = new mongoose.Schema({
         min: 0,
         max: 100,
     },
-    technicalQuestions: [ technicalQuestionSchema ],
-    behavioralQuestions: [ behavioralQuestionSchema ],
+    technicalQuestions: [ questionSchema ],
+    behavioralQuestions: [ questionSchema ],
     skillGaps: [ skillGapSchema ],
     preparationPlan: [ preparationPlanSchema ],
     user: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "users"
+        ref: "users",
+        required: true
     },
     title: {
         type: String,
@@ -96,7 +80,9 @@ const interviewReportSchema = new mongoose.Schema({
     timestamps: true
 })
 
+// Reports are always listed per user, newest first.
+interviewReportSchema.index({ user: 1, createdAt: -1 })
 
 const interviewReportModel = mongoose.model("InterviewReport", interviewReportSchema);
 
-module.exports = interviewReportModel;  
+module.exports = interviewReportModel;
