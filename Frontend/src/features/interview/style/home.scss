@@ -1,23 +1,10 @@
-// ── Variables ────────────────────────────────────────────────────────────────
-$bg-page:        #0d1117;
-$bg-card:        #161b22;
-$bg-panel:       #1c2230;
-$bg-input:       #1e2535;
-$border-color:   #2a3348;
-$text-primary:   #e6edf3;
-$text-muted:     #7d8590;
-$accent:         #ff2d78;
-$accent-alt:     #ff6b9d;
-$badge-required: #ff2d78;
-$badge-best:     #ff2d78;
-$info-bg:        #1b2a4a;
-$info-border:    #2d4a7a;
-$font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+@use "sass:color";
+@use "../../../style/variables" as *;
 
 // ── Page Shell ───────────────────────────────────────────────────────────────
 .home-page {
     width: 100%;
-    min-height: 100vh;
+    min-height: calc(100vh - $header-height);
     background-color: $bg-page;
     color: $text-primary;
     font-family: $font-stack;
@@ -215,7 +202,9 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
     cursor: pointer;
     transition: border-color 0.2s, background-color 0.2s;
 
-    &:hover {
+    &:hover,
+    &:focus-within,
+    &--active {
         border-color: $accent;
         background-color: rgba($accent, 0.05);
     }
@@ -229,7 +218,8 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
         font-size: 0.875rem;
         font-weight: 500;
         color: $text-primary;
-        margin: 0;
+        overflow-wrap: anywhere;
+        text-align: center;
     }
 
     &__subtitle {
@@ -301,7 +291,7 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
     align-items: center;
     gap: 0.5rem;
     padding: 0.75rem 1.5rem;
-    background: linear-gradient(135deg, $accent 0%, darken($accent, 10%) 100%);
+    background: linear-gradient(135deg, $accent 0%, color.adjust($accent, $lightness: -10%) 100%);
     color: #fff;
     font-size: 0.9rem;
     font-weight: 600;
@@ -318,56 +308,97 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
     &:active {
         transform: scale(0.98);
     }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
 }
 
-.recent-reports{
+// ── Recent Reports ────────────────────────────────────────────────────────────
+.recent-reports {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
     width: 100%;
     max-width: 900px;
+}
 
-    .reports-list{
+.reports-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.75rem;
+    list-style: none;
+}
+
+.report-item {
+    display: flex;
+    flex-direction: column;
+    background-color: $bg-card;
+    border: 1px solid $border-color;
+    border-radius: 0.5rem;
+    transition: border-color 0.2s;
+
+    &:hover {
+        border-color: $accent;
+    }
+
+    &__link {
+        flex: 1;
         display: flex;
-        gap: 0.75rem;
-        flex-wrap: wrap;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 1rem 1rem 0.5rem;
+        color: inherit;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+    }
 
-        .report-item{
-            background-color: $bg-card;
-            border: 1px solid $border-color;
-            border-radius: 0.5rem;
-            padding: 1rem;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            cursor: pointer;
-            flex-shrink: 0;
+    &__score {
+        font-size: 0.8rem;
+        font-weight: 600;
 
-            .match-score {
-                font-size: 0.8rem;
-                font-weight: 600;
-                color: $accent;
-                align-items: flex-start;
-            }
-        }
+        &.score--high { color: $severity-low; }
+        &.score--mid { color: $severity-medium; }
+        &.score--low { color: $severity-high; }
+    }
+
+    &__actions {
+        display: flex;
+        gap: 1rem;
+        padding: 0 1rem 0.75rem;
     }
 }
 
+.report-meta {
+    font-size: 0.8rem;
+    color: $text-muted;
+}
 
-// ── Page Footer ───────────────────────────────────────────────────────────────
-.page-footer {
-    display: flex;
-    gap: 1.5rem;
+// ── Small Screens ─────────────────────────────────────────────────────────────
+@media (max-width: 768px) {
+    .home-page {
+        padding: 2rem 1rem;
+    }
 
-    a {
-        font-size: 0.8rem;
-        color: $text-muted;
-        text-decoration: none;
-        transition: color 0.2s;
-
-        &:hover {
-            color: $text-primary;
+    .interview-card {
+        &__body {
+            flex-direction: column;
         }
+
+        &__footer {
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+    }
+
+    .panel-divider {
+        width: 100%;
+        height: 1px;
+    }
+
+    .panel--left .panel__textarea {
+        min-height: 240px;
     }
 }
